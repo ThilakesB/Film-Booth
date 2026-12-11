@@ -12,7 +12,7 @@ export function sanitizeCityName(raw: string): string {
 }
 
 export const PaperIdSchema = z.enum(['classic', 'roses', 'starry', 'postcard']);
-export const FilterIdSchema = z.enum(['bw-classic', 'bw-silver', 'bw-high', 'bw-soft']);
+export const FilterIdSchema = z.enum(['natural', 'bw-classic', 'bw-silver', 'bw-high', 'bw-soft']);
 export const SongIdSchema = z.enum([
   'la-vie-en-rose',
   'clair-de-lune',

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Contrast, Heart } from 'lucide-react';
+import { Camera, Heart } from 'lucide-react';
 import { PAPERS, type PaperId } from '../../shared/types';
 import {
   SAMPLE_LEFT_FRAMES,
@@ -39,13 +39,13 @@ export function LandingPage() {
             FILMBOOTH
           </span>
           <span className="font-mono text-[11px] tracking-[0.5px] text-[#2D2A26]">
-            · B&amp;W FILM BOOTH
+            · 35MM PHOTO BOOTH
           </span>
         </div>
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#FAF7F2] border border-[#C7C2B8] font-mono text-[11px] tracking-[0.5px] text-[#141413]">
-            <Contrast className="w-4 h-4 text-[#2D2A26]" strokeWidth={1.5} aria-hidden="true" />
-            <span>MONOCHROME ONLY</span>
+            <Camera className="w-4 h-4 text-[#2D2A26]" strokeWidth={1.5} aria-hidden="true" />
+            <span>NATURAL COLOR</span>
           </span>
         </div>
       </header>
@@ -70,8 +70,8 @@ export function LandingPage() {
 
             <p className="text-sm leading-[22px] text-[#2D2A26] max-w-prose text-pretty">
               Take your half of every photo to the song, then send the link. Your friend finishes
-              each pose on the same beat, from wherever they are. Every frame develops strictly in
-              black-and-white film.
+              each pose on the same beat, from wherever they are. Every frame captures just like a
+              real 35mm booth.
             </p>
           </div>
 
@@ -136,7 +136,7 @@ export function LandingPage() {
                   <img
                     src={SAMPLE_LEFT_FRAMES[0]}
                     alt="Sample pose 1 left half"
-                    className="w-full h-full object-cover bw-classic opacity-80"
+                    className="w-full h-full object-cover"
                   />
                   <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 bg-[#141413]/80">
                     <span className="font-mono text-[11px] text-[#FFFFFF]">your half</span>
@@ -146,7 +146,7 @@ export function LandingPage() {
                   <img
                     src={SAMPLE_RIGHT_FRAMES[0]}
                     alt="Sample pose 1 right half"
-                    className="w-full h-full object-cover bw-classic opacity-80"
+                    className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-1.5 border border-dashed border-[#FFFFFF]/70 flex items-end justify-center pb-1.5 bg-[#141413]/35">
                     <span className="text-xs font-medium text-[#FFFFFF]">their half</span>
@@ -167,7 +167,7 @@ export function LandingPage() {
                     <img
                       src={SAMPLE_LEFT_FRAMES[idx]}
                       alt={`Sample pose ${idx + 1} left half`}
-                      className="w-full h-full object-cover bw-classic opacity-85"
+                      className="w-full h-full object-cover"
                     />
                     <span className="absolute bottom-1 left-1.5 font-mono text-[10px] text-[#FFFFFF]/80 tabular-nums">
                       0{idx + 1}
@@ -177,7 +177,7 @@ export function LandingPage() {
                     <img
                       src={SAMPLE_RIGHT_FRAMES[idx]}
                       alt={`Sample pose ${idx + 1} right half`}
-                      className="w-full h-full object-cover bw-classic opacity-85"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                 </div>
@@ -193,7 +193,7 @@ export function LandingPage() {
             >
               <div className="flex items-center justify-between">
                 <span className="font-display text-lg font-bold">Filmbooth</span>
-                <span className="font-mono text-[11px] opacity-75">B&amp;W 35MM</span>
+                <span className="font-mono text-[11px] opacity-75">35MM FILM</span>
               </div>
               <span className="font-mono text-[10px] opacity-65 tabular-nums">
                 {formatStripTimestamp()}
@@ -206,10 +206,10 @@ export function LandingPage() {
       {/* Footer */}
       <footer className="relative z-10 flex items-center justify-between px-3 py-2 rounded-md bg-[#FFE9A8]/90 border-t border-[#C7C2B8]">
         <span className="font-mono text-[11px] tracking-[0.5px] text-[#2D2A26]">
-          4 SPLIT FRAMES · SILVER GELATIN B&amp;W
+          4 SPLIT FRAMES · 35MM FILM
         </span>
         <span className="font-mono text-[11px] tracking-[0.5px] text-[#2D2A26]">
-          NO COLOR FILTERS
+          NATURAL COLOR CAMERA
         </span>
       </footer>
     </div>

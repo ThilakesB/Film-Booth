@@ -1,23 +1,9 @@
 import type { FilterId, PaperId, StripSession } from '../../shared/types';
 import { formatStripTimestamp } from './textures';
 
-function getContrastAndBrightness(filter: FilterId): { contrast: number; brightness: number } {
-  switch (filter) {
-    case 'bw-silver':
-      return { contrast: 1.05, brightness: 1.08 };
-    case 'bw-high':
-      return { contrast: 1.45, brightness: 0.96 };
-    case 'bw-soft':
-      return { contrast: 0.95, brightness: 1.06 };
-    case 'bw-classic':
-    default:
-      return { contrast: 1.2, brightness: 1.02 };
-  }
-}
-
-export function captureMonochromeFrame(
+export function captureCameraFrame(
   source: HTMLVideoElement | HTMLCanvasElement,
-  filter: FilterId,
+  _filter: FilterId = 'natural',
   mirror = true
 ): string {
   const width = 360;
@@ -35,7 +21,7 @@ export function captureMonochromeFrame(
     return '';
   }
 
-  // Center-crop to 3:4 portrait half-frame
+  // Center-crop to 3:4 portrait half-frame in natural camera color
   const targetRatio = width / height;
   const srcRatio = srcW / srcH;
   let sx = 0;
@@ -59,22 +45,7 @@ export function captureMonochromeFrame(
   ctx.drawImage(source, sx, sy, sw, sh, 0, 0, width, height);
   ctx.restore();
 
-  // Strictly monochrome silver-gelatin pixel conversion
-  const imgData = ctx.getImageData(0, 0, width, height);
-  const data = imgData.data;
-  const { contrast, brightness } = getContrastAndBrightness(filter);
-
-  for (let i = 0; i < data.length; i += 4) {
-    const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-    const adjusted = ((lum / 255 - 0.5) * contrast + 0.5) * 255 * brightness;
-    const clamped = Math.max(0, Math.min(255, adjusted));
-    data[i] = clamped;
-    data[i + 1] = clamped;
-    data[i + 2] = clamped;
-  }
-
-  ctx.putImageData(imgData, 0, 0);
-  return canvas.toDataURL('image/jpeg', 0.84);
+  return canvas.toDataURL('image/jpeg', 0.88);
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -87,7 +58,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-function drawMonochromeCover(
+function drawCoverImage(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   dx: number,
@@ -110,10 +81,7 @@ function drawMonochromeCover(
     sy = (img.height - sh) / 2;
   }
 
-  ctx.save();
-  ctx.filter = 'grayscale(100%) contrast(120%) brightness(102%)';
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
-  ctx.restore();
 }
 
 function drawPaperBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, paper: PaperId) {
@@ -196,11 +164,11 @@ export async function exportStripAsJpg(session: StripSession, paper: PaperId): P
 
     if (leftSrc) {
       const leftImg = await loadImage(leftSrc);
-      drawMonochromeCover(ctx, leftImg, padding, y, halfW, frameH);
+      drawCoverImage(ctx, leftImg, padding, y, halfW, frameH);
     }
     if (rightSrc) {
       const rightImg = await loadImage(rightSrc);
-      drawMonochromeCover(ctx, rightImg, padding + halfW, y, halfW, frameH);
+      drawCoverImage(ctx, rightImg, padding + halfW, y, halfW, frameH);
     }
 
     // Center seam & frame border
@@ -242,7 +210,7 @@ export async function exportStripAsJpg(session: StripSession, paper: PaperId): P
   ctx.font = '700 32px "Dancing Script", Georgia, serif';
   ctx.fillText('Filmbooth', padding + 24, footerY + 50);
 
-  const cityStamp = `${session.cityA.toUpperCase()} × ${(session.cityB ?? 'PENDING').toUpperCase()} · B&W 35MM`;
+  const cityStamp = `${session.cityA.toUpperCase()} × ${(session.cityB ?? 'PENDING').toUpperCase()} · 35MM FILM`;
   ctx.fillStyle = '#4A4641';
   ctx.font = '500 16px "Source Code Pro", monospace';
   const metrics = ctx.measureText(cityStamp);

@@ -19,8 +19,8 @@ function buildSampleSession(): StripSession {
     cityB: 'Tokyo',
     songId: 'la-vie-en-rose',
     paper: 'roses',
-    filterA: 'bw-classic',
-    filterB: 'bw-classic',
+    filterA: 'natural',
+    filterB: 'natural',
     framesA: [0, 1, 2, 3].map((i) => generateSampleHalfFrame(i, 'left')),
     framesB: [0, 1, 2, 3].map((i) => generateSampleHalfFrame(i, 'right')),
     status: 'completed',
@@ -167,7 +167,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
                     <img
                       src={session.framesA[idx]}
                       alt={`Pose ${idx + 1} left half`}
-                      className="w-full h-full object-cover bw-classic"
+                      className="w-full h-full object-cover"
                     />
                   )}
                 </div>
@@ -176,7 +176,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
                     <img
                       src={session.framesB[idx]}
                       alt={`Pose ${idx + 1} right half`}
-                      className="w-full h-full object-cover bw-classic"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
                     <span className="font-mono text-[11px] text-[#FFFFFF]/70">their half</span>
@@ -201,7 +201,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
               <div className="flex items-center justify-between">
                 <span className="font-display text-[24px] leading-8 font-bold">Filmbooth</span>
                 <span className="font-mono text-[11px] uppercase opacity-80">
-                  {session.cityA.slice(0, 8)} × {(session.cityB ?? 'WAIT').slice(0, 8)} · B&amp;W 35MM
+                  {session.cityA.slice(0, 8)} × {(session.cityB ?? 'WAIT').slice(0, 8)} · 35MM FILM
                 </span>
               </div>
               <span className="font-mono text-[10px] opacity-65 tabular-nums">
@@ -222,7 +222,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
             <p className="text-sm leading-[21px] text-[#4A4641] max-w-prose text-pretty">
               {isWaiting
                 ? `Send the invite link below so your friend can record their half to ${song.title}.`
-                : `Both halves synced to ${song.title} and developed in silver-gelatin black-and-white. Pick a vintage collage paper background for your keepsake strip.`}
+                : `Both halves synced to ${song.title} and developed in natural color. Pick a vintage collage paper background for your keepsake strip.`}
             </p>
           </div>
 

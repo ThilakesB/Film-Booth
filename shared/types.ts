@@ -1,6 +1,6 @@
 export type PaperId = 'classic' | 'roses' | 'starry' | 'postcard';
 
-export type FilterId = 'bw-classic' | 'bw-silver' | 'bw-high' | 'bw-soft';
+export type FilterId = 'natural' | 'bw-classic' | 'bw-silver' | 'bw-high' | 'bw-soft';
 
 export type SongId = 'la-vie-en-rose' | 'clair-de-lune' | 'midnight-waltz' | 'silver-train';
 

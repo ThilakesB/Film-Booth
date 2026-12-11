@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   Camera,
-  Contrast,
   Music,
   RefreshCw,
   UserPlus,
@@ -11,15 +10,13 @@ import {
   VolumeX,
 } from 'lucide-react';
 import {
-  FILTERS,
   PAPERS,
   SONGS,
-  type FilterId,
   type PaperId,
   type SongId,
   type StripSession,
 } from '../../shared/types';
-import { captureMonochromeFrame } from '../lib/camera';
+import { captureCameraFrame } from '../lib/camera';
 import { playShutterSound, playTickSound, startSongBeat } from '../lib/audio';
 import { formatStripTimestamp, getPaperBackgroundStyle, isDarkPaper } from '../lib/textures';
 import { DashedHeart } from '../components/BrandMarks';
@@ -41,7 +38,6 @@ export function BoothPage() {
   const [paper, setPaper] = useState<PaperId>(
     PAPERS.some((p) => p.id === initialPaper) ? initialPaper : 'classic'
   );
-  const [filterId, setFilterId] = useState<FilterId>('bw-classic');
 
   const [frames, setFrames] = useState<(string | null)[]>([null, null, null, null]);
   const [activePose, setActivePose] = useState(0);
@@ -57,7 +53,6 @@ export function BoothPage() {
   const stopBeatRef = useRef<(() => void) | null>(null);
 
   const currentSong = SONGS.find((s) => s.id === songId) ?? SONGS[0];
-  const currentFilter = FILTERS.find((f) => f.id === filterId) ?? FILTERS[0];
   const allCaptured = frames.every((f) => f !== null);
 
   // Load existing session when joining via /join/:id
@@ -144,36 +139,36 @@ export function BoothPage() {
       const h = canvas.height;
 
       const bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, '#363532');
-      bg.addColorStop(1, '#1A1918');
+      bg.addColorStop(0, '#5A4A42');
+      bg.addColorStop(1, '#2D2420');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
       const swayX = Math.sin(t * 1.1) * 8;
       const swayY = Math.cos(t * 0.8) * 5;
 
-      // Key light
+      // Warm key light
       const light = ctx.createRadialGradient(w * 0.45 + swayX, h * 0.35 + swayY, 15, w * 0.5, h * 0.4, 220);
-      light.addColorStop(0, 'rgba(245, 243, 238, 0.36)');
-      light.addColorStop(1, 'rgba(15, 15, 14, 0.5)');
+      light.addColorStop(0, 'rgba(255, 226, 194, 0.42)');
+      light.addColorStop(1, 'rgba(40, 26, 20, 0.45)');
       ctx.fillStyle = light;
       ctx.fillRect(0, 0, w, h);
 
-      // Subject silhouette
+      // Subject silhouette in warm natural tones
       ctx.save();
       ctx.translate(w / 2 + swayX, h * 0.4 + swayY);
-      ctx.fillStyle = '#181817';
+      ctx.fillStyle = '#7A2E2E';
       ctx.beginPath();
       ctx.ellipse(0, 175, 125, 140, 0, Math.PI, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#DBD8D2';
+      ctx.fillStyle = '#E8BE9E';
       ctx.fillRect(-18, 44, 36, 52);
       ctx.beginPath();
       ctx.ellipse(0, 0, 52, 66, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#1C1B1A';
+      ctx.fillStyle = '#2B1F1B';
       ctx.beginPath();
       ctx.ellipse(-4, -22, 56, 44, 0, Math.PI * 0.9, Math.PI * 2.1);
       ctx.fill();
@@ -212,7 +207,7 @@ export function BoothPage() {
     setFlash(true);
     window.setTimeout(() => setFlash(false), 140);
 
-    const dataUrl = captureMonochromeFrame(source, filterId, cameraMode === 'webcam');
+    const dataUrl = captureCameraFrame(source, 'natural', cameraMode === 'webcam');
     if (!dataUrl) return;
 
     setFrames((prev) => {
@@ -270,7 +265,7 @@ export function BoothPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             cityB: city.trim() || 'Tokyo',
-            filterB: filterId,
+            filterB: 'natural',
             framesB: frames,
           }),
         });
@@ -288,7 +283,7 @@ export function BoothPage() {
             cityA: city.trim() || 'San Francisco',
             songId,
             paper,
-            filterA: filterId,
+            filterA: 'natural',
             framesA: frames,
           }),
         });
@@ -350,8 +345,8 @@ export function BoothPage() {
 
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#EAE5DC] border border-[#C7C2B8] text-[#141413] font-mono text-[11px] tracking-[0.5px]">
-            <Contrast className="w-4 h-4 text-[#4A4641]" strokeWidth={1.5} aria-hidden="true" />
-            <span>B&amp;W LOCKED</span>
+            <Camera className="w-4 h-4 text-[#4A4641]" strokeWidth={1.5} aria-hidden="true" />
+            <span>LIVE CAMERA</span>
           </span>
         </div>
       </header>
@@ -420,18 +415,18 @@ export function BoothPage() {
                       ref={videoRef}
                       playsInline
                       muted
-                      className={`w-full h-full object-cover -scale-x-100 transition-opacity duration-100 ${filterId}`}
+                      className="w-full h-full object-cover -scale-x-100 transition-opacity duration-100"
                     />
                   ) : (
                     <canvas
                       ref={simCanvasRef}
                       width={360}
                       height={480}
-                      className={`w-full h-full object-cover transition-opacity duration-100 ${filterId}`}
+                      className="w-full h-full object-cover transition-opacity duration-100"
                     />
                   )}
                   <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#141413] text-[#FFFFFF] font-mono text-[11px]">
-                    {cameraMode === 'webcam' ? 'LIVE B&W' : 'STUDIO B&W'}
+                    {cameraMode === 'webcam' ? 'LIVE' : 'STUDIO'}
                   </div>
                   <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-sm bg-[#141413] text-[#FFFFFF] font-mono text-[11px] tabular-nums">
                     ISO 400 · 35MM
@@ -470,18 +465,18 @@ export function BoothPage() {
                       ref={videoRef}
                       playsInline
                       muted
-                      className={`w-full h-full object-cover -scale-x-100 transition-opacity duration-100 ${filterId}`}
+                      className="w-full h-full object-cover -scale-x-100 transition-opacity duration-100"
                     />
                   ) : (
                     <canvas
                       ref={simCanvasRef}
                       width={360}
                       height={480}
-                      className={`w-full h-full object-cover transition-opacity duration-100 ${filterId}`}
+                      className="w-full h-full object-cover transition-opacity duration-100"
                     />
                   )}
                   <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#141413] text-[#FFFFFF] font-mono text-[11px]">
-                    {cameraMode === 'webcam' ? 'LIVE B&W' : 'STUDIO B&W'}
+                    {cameraMode === 'webcam' ? 'LIVE' : 'STUDIO'}
                   </div>
                 </div>
               )}
@@ -497,36 +492,6 @@ export function BoothPage() {
               {flash && (
                 <div className="absolute inset-0 bg-[#FFFFFF] pointer-events-none transition-opacity duration-100" />
               )}
-            </div>
-          </div>
-
-          {/* Strictly Monochrome Filter Presets */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-[0.5px] text-[#4A4641]">
-                Monochrome film filter (Black &amp; White only)
-              </span>
-              <span className="text-xs text-[#4A4641]">{currentFilter.caption}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Black and white film filters">
-              {FILTERS.map((f) => {
-                const active = f.id === filterId;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setFilterId(f.id)}
-                    className={
-                      active
-                        ? 'inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-[#141413] text-[#FFFFFF] border border-[#141413] text-xs font-medium tracking-[0.5px]'
-                        : 'inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-[#FFFFFF] text-[#141413] border border-[#C7C2B8] text-xs font-medium tracking-[0.5px] hover:bg-[#EAE5DC]'
-                    }
-                  >
-                    <span>{f.name}</span>
-                  </button>
-                );
-              })}
             </div>
           </div>
 
@@ -680,7 +645,7 @@ export function BoothPage() {
               <div className="flex items-center justify-between">
                 <span className="font-display text-lg font-bold">Filmbooth</span>
                 <span className="font-mono text-[10px] uppercase opacity-75">
-                  {city.trim() || 'CITY'} · B&amp;W 35MM
+                  {city.trim() || 'CITY'} · 35MM FILM
                 </span>
               </div>
               <span className="font-mono text-[10px] opacity-65 tabular-nums">
