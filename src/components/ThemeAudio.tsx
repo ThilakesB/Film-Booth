@@ -92,7 +92,12 @@ export function ThemeAudio() {
 
   return (
     <div className="no-print fixed bottom-5 right-5 z-40">
-      <audio ref={audioRef} src="/audio/theme.mp3" loop preload="auto" />
+      <audio
+        ref={audioRef}
+        src={`${import.meta.env.BASE_URL}audio/theme.mp3`}
+        loop
+        preload="auto"
+      />
       <button
         ref={buttonRef}
         type="button"

@@ -22,8 +22,8 @@ import { SandalRoseBackdrop } from '../components/SandalRoseBackdrop';
 type BoothSide = 'left' | 'right';
 
 const SHOWCASE_IMAGES: Record<BoothSide, string> = {
-  left: '/images/showcase/pic1.jpeg',
-  right: '/images/showcase/pic2.jpeg',
+  left: `${import.meta.env.BASE_URL}images/showcase/pic1.jpeg`,
+  right: `${import.meta.env.BASE_URL}images/showcase/pic2.jpeg`,
 };
 
 export function BoothPage() {

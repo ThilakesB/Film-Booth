@@ -87,18 +87,20 @@ export function formatStripTimestamp(iso?: string | null): string {
   return `${datePart.toUpperCase()} · ${timePart.toUpperCase()}`;
 }
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 export const SAMPLE_LEFT_FRAMES = [
-  '/images/sample-strip/1.jpeg',
-  '/images/sample-strip/3.jpeg',
-  '/images/sample-strip/5.jpeg',
-  '/images/sample-strip/7.jpeg',
+  `${BASE_URL}images/sample-strip/1.jpeg`,
+  `${BASE_URL}images/sample-strip/3.jpeg`,
+  `${BASE_URL}images/sample-strip/5.jpeg`,
+  `${BASE_URL}images/sample-strip/7.jpeg`,
 ];
 
 export const SAMPLE_RIGHT_FRAMES = [
-  '/images/sample-strip/2.jpeg',
-  '/images/sample-strip/4.jpeg',
-  '/images/sample-strip/6.jpeg',
-  '/images/sample-strip/8.jpeg',
+  `${BASE_URL}images/sample-strip/2.jpeg`,
+  `${BASE_URL}images/sample-strip/4.jpeg`,
+  `${BASE_URL}images/sample-strip/6.jpeg`,
+  `${BASE_URL}images/sample-strip/8.jpeg`,
 ];
 
 export function generateSampleHalfFrame(poseIndex: number, side: 'left' | 'right'): string {
