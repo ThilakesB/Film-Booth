@@ -28,8 +28,8 @@ export interface FilterMeta {
 
 export interface StripSession {
   id: string;
-  cityA: string;
-  cityB: string | null;
+  cityA?: string;
+  cityB?: string | null;
   songId: SongId;
   paper: PaperId;
   filterA: FilterId;

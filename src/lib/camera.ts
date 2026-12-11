@@ -210,11 +210,11 @@ export async function exportStripAsJpg(session: StripSession, paper: PaperId): P
   ctx.font = '700 32px "Dancing Script", Georgia, serif';
   ctx.fillText('Filmbooth', padding + 24, footerY + 50);
 
-  const cityStamp = `${session.cityA.toUpperCase()} × ${(session.cityB ?? 'PENDING').toUpperCase()} · 35MM FILM`;
+  const filmStamp = '35MM FILM';
   ctx.fillStyle = '#4A4641';
   ctx.font = '500 16px "Source Code Pro", monospace';
-  const metrics = ctx.measureText(cityStamp);
-  ctx.fillText(cityStamp, padding + frameW - metrics.width - 24, footerY + 46);
+  const metrics = ctx.measureText(filmStamp);
+  ctx.fillText(filmStamp, padding + frameW - metrics.width - 24, footerY + 46);
 
   const dateLine = formatStripTimestamp(session.completedAt ?? session.createdAt);
   ctx.fillStyle = '#625E58';

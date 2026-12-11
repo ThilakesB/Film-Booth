@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Camera, Check, Download, Link2, Printer, RotateCcw } from 'lucide-react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Camera, Download, Printer, RotateCcw } from 'lucide-react';
 import { PAPERS, SONGS, type PaperId, type StripSession } from '../../shared/types';
 import { exportStripAsJpg } from '../lib/camera';
+import { loadLocalSession, saveLocalSession } from '../lib/session';
 import {
   formatStripTimestamp,
   generateSampleHalfFrame,
@@ -14,9 +15,7 @@ import { SandalRoseBackdrop } from '../components/SandalRoseBackdrop';
 
 function buildSampleSession(): StripSession {
   return {
-    id: 'sf-tyo-492',
-    cityA: 'San Francisco',
-    cityB: 'Tokyo',
+    id: 'sample',
     songId: 'la-vie-en-rose',
     paper: 'roses',
     filterA: 'natural',
@@ -31,84 +30,69 @@ function buildSampleSession(): StripSession {
 
 export function SharePage({ isSample = false }: { isSample?: boolean }) {
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
   const navigate = useNavigate();
+  const stateSession = (location.state as { session?: StripSession } | null)?.session ?? null;
 
   const sampleSession = useMemo(() => (isSample ? buildSampleSession() : null), [isSample]);
-  const [session, setSession] = useState<StripSession | null>(sampleSession);
-  const [paper, setPaper] = useState<PaperId>(sampleSession?.paper ?? 'roses');
-  const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const initialSession = sampleSession ?? stateSession ?? loadLocalSession(id);
+
+  const [session, setSession] = useState<StripSession | null>(initialSession);
+  const [paper, setPaper] = useState<PaperId>(initialSession?.paper ?? 'roses');
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
-    if (isSample || !id) return;
-    let cancelled = false;
-    fetch(`/api/sessions/${encodeURIComponent(id)}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error('Strip session not found.');
-        return (await res.json()) as StripSession;
-      })
-      .then((data) => {
-        if (cancelled) return;
-        setSession(data);
-        setPaper(data.paper);
-      })
-      .catch((err: Error) => {
-        if (!cancelled) setError(err.message);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [id, isSample]);
+    if (isSample) {
+      const sample = buildSampleSession();
+      setSession(sample);
+      setPaper(sample.paper);
+      return;
+    }
 
-  if (error) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-6 gap-4 text-center">
-        <h1 className="font-display text-4xl font-bold text-[#141413]">Strip not found</h1>
-        <p className="text-sm text-[#4A4641]">{error}</p>
-        <Link
-          to="/"
-          className="px-6 py-2.5 rounded-full bg-[#141413] text-[#FFFFFF] text-sm font-semibold"
-        >
-          Back to Filmbooth
-        </Link>
-      </div>
-    );
-  }
+    const found = stateSession ?? loadLocalSession(id);
+    if (found) {
+      setSession(found);
+      setPaper(found.paper);
+    }
+  }, [id, isSample, stateSession]);
 
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-[#4A4641]">
-        Developing strip...
+      <div className="relative min-h-screen flex flex-col items-center justify-center px-6 gap-4 text-center">
+        <SandalRoseBackdrop />
+        <div className="relative z-10 flex flex-col items-center gap-4 bg-[#FFE9A8]/90 rounded-lg p-6 border border-[#C7C2B8]">
+          <h1 className="font-display text-4xl font-bold text-[#141413]">No strip developed yet</h1>
+          <p className="text-sm text-[#4A4641] max-w-md">
+            Step into the booth together to capture 4 poses and create your photo strip right here.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/booth"
+              className="px-6 py-2.5 rounded-full bg-[#141413] text-[#FFFFFF] text-sm font-semibold"
+            >
+              Open Filmbooth
+            </Link>
+            <Link
+              to="/sample"
+              className="px-6 py-2.5 rounded-full bg-[#FFFFFF] border border-[#C7C2B8] text-[#141413] text-sm font-semibold"
+            >
+              View sample strip
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
 
   const song = SONGS.find((s) => s.id === session.songId) ?? SONGS[0];
-  const isWaiting = session.status === 'waiting_for_friend';
-  const sharePath = isWaiting ? `/join/${session.id}` : `/strip/${session.id}`;
-  const shareUrl =
-    typeof window !== 'undefined' ? `${window.location.origin}${sharePath}` : sharePath;
   const darkPaper = isDarkPaper(paper);
 
-  const handlePaperChange = async (nextPaper: PaperId) => {
+  const handlePaperChange = (nextPaper: PaperId) => {
     setPaper(nextPaper);
     if (!isSample) {
-      await fetch(`/api/sessions/${encodeURIComponent(session.id)}/paper`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paper: nextPaper }),
-      }).catch(() => {});
-    }
-  };
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
+      const updated: StripSession = { ...session, paper: nextPaper };
+      setSession(updated);
+      saveLocalSession(updated);
     }
   };
 
@@ -134,9 +118,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
 
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#EAE5DC] border border-[#C7C2B8] font-mono text-[11px] uppercase text-[#141413]">
-            <span>
-              {session.cityA} × {session.cityB ?? 'WAITING'}
-            </span>
+            <span>4 POSES · SAME PLACE</span>
           </span>
           <button
             type="button"
@@ -151,7 +133,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
 
       {/* Main Two-Column Showcase */}
       <main className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start flex-1 bg-[#FFE9A8]/85 rounded-lg p-3 -m-3">
-        {/* Left: Completed (or Pending) B&W Split Strip */}
+        {/* Left: Completed Split Strip */}
         <section className="lg:col-span-6 flex justify-center">
           <div
             style={getPaperBackgroundStyle(paper)}
@@ -179,7 +161,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="font-mono text-[11px] text-[#FFFFFF]/70">their half</span>
+                    <span className="font-mono text-[11px] text-[#FFFFFF]/70">person 2</span>
                   )}
                 </div>
                 {idx === 0 && (
@@ -200,9 +182,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
             >
               <div className="flex items-center justify-between">
                 <span className="font-display text-[24px] leading-8 font-bold">Filmbooth</span>
-                <span className="font-mono text-[11px] uppercase opacity-80">
-                  {session.cityA.slice(0, 8)} × {(session.cityB ?? 'WAIT').slice(0, 8)} · 35MM FILM
-                </span>
+                <span className="font-mono text-[11px] uppercase opacity-80">35MM FILM</span>
               </div>
               <span className="font-mono text-[10px] opacity-65 tabular-nums">
                 {formatStripTimestamp(session.completedAt ?? session.createdAt)}
@@ -211,18 +191,15 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
           </div>
         </section>
 
-        {/* Right: Collage Background Switcher & Share Card */}
+        {/* Right: Collage Background Switcher & Export Card */}
         <section className="no-print lg:col-span-6 flex flex-col gap-8">
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-[32px] leading-[38px] lg:text-[44px] lg:leading-[50px] font-bold text-[#141413] text-balance">
-              {isWaiting
-                ? 'Your Half is Ready to Send'
-                : 'Your 2-City Strip is Developed'}
+              Your Photo Strip is Ready
             </h1>
             <p className="text-sm leading-[21px] text-[#4A4641] max-w-prose text-pretty">
-              {isWaiting
-                ? `Send the invite link below so your friend can record their half to ${song.title}.`
-                : `Both halves synced to ${song.title} and developed in natural color. Pick a vintage collage paper background for your keepsake strip.`}
+              Both halves captured together to {song.title} in natural color. Pick a vintage collage
+              paper background for your keepsake strip.
             </p>
           </div>
 
@@ -256,54 +233,22 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
             </div>
           </div>
 
-          {/* Share & Keepsake Action Card */}
+          {/* Keepsake Download & Print Card */}
           <article className="bg-[#F7F4EE] p-6 rounded-md border border-[#C7C2B8] flex flex-col gap-4">
             <header>
-              <h2 className="text-xl font-semibold text-[#141413]">
-                {isWaiting ? 'Invite your friend' : 'Share this strip'}
-              </h2>
+              <h2 className="text-xl font-semibold text-[#141413]">Save your keepsake strip</h2>
               <p className="text-sm text-[#4A4641]">
-                {isWaiting
-                  ? 'Anyone with this link can add the matching right half.'
-                  : 'Send the keepsake link or save your monochrome strip.'}
+                Download your finished strip as a high-resolution JPG, print or save as PDF, or
+                take another round together.
               </p>
             </header>
-
-            <div>
-              <p className="font-mono text-[13px] text-[#141413] bg-[#FFFFFF] px-4 py-2 rounded-sm border border-[#C7C2B8] break-all">
-                {shareUrl}
-              </p>
-            </div>
 
             <footer className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={handleCopy}
-                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#141413] text-[#FFFFFF] text-sm font-semibold tracking-[0.5px] uppercase transition-transform duration-100 hover:opacity-90 active:scale-95"
-              >
-                {copied ? (
-                  <Check className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                ) : (
-                  <Link2 className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                )}
-                <span>{copied ? 'Copied' : isWaiting ? 'Copy invite link' : 'Copy link'}</span>
-              </button>
-
-              {isWaiting && (
-                <button
-                  type="button"
-                  onClick={() => navigate(`/join/${session.id}`)}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#8A1B1E] text-[#FFFFFF] text-sm font-semibold tracking-[0.5px] hover:opacity-90 active:scale-95"
-                >
-                  <span>Open friend booth</span>
-                </button>
-              )}
-
-              <button
-                type="button"
                 disabled={exporting}
                 onClick={handleExportJpg}
-                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#FFFFFF] border border-[#C7C2B8] text-[#141413] text-sm font-semibold transition-colors duration-150 hover:bg-[#EAE5DC] active:scale-95"
+                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#141413] text-[#FFFFFF] text-sm font-semibold tracking-[0.5px] uppercase transition-transform duration-100 hover:opacity-90 active:scale-95 disabled:opacity-50"
               >
                 <Download className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 <span>{exporting ? 'Exporting...' : 'Download JPG'}</span>

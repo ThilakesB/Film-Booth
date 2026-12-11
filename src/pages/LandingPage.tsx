@@ -65,13 +65,13 @@ export function LandingPage() {
               4 Poses
               <br />
               1 Song
-              <br />2 Cities
+              <br />
+              Same Place
             </h1>
 
             <p className="text-sm leading-[22px] text-[#2D2A26] max-w-prose text-pretty">
-              Take your half of every photo to the song, then send the link. Your friend finishes
-              each pose on the same beat, from wherever they are. Every frame captures just like a
-              real 35mm booth.
+              Step into the booth together at the same place. Person 1 and Person 2 capture both
+              halves across 4 poses to the beat, then develop a keepsake strip right on the spot.
             </p>
           </div>
 
@@ -139,7 +139,7 @@ export function LandingPage() {
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 bg-[#141413]/80">
-                    <span className="font-mono text-[11px] text-[#FFFFFF]">your half</span>
+                    <span className="font-mono text-[11px] text-[#FFFFFF]">person 1</span>
                   </div>
                 </div>
                 <div className="relative overflow-hidden">
@@ -148,8 +148,8 @@ export function LandingPage() {
                     alt="Sample pose 1 right half"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-1.5 border border-dashed border-[#FFFFFF]/70 flex items-end justify-center pb-1.5 bg-[#141413]/35">
-                    <span className="text-xs font-medium text-[#FFFFFF]">their half</span>
+                  <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-[#141413]/80">
+                    <span className="font-mono text-[11px] text-[#FFFFFF]">person 2</span>
                   </div>
                 </div>
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">

@@ -11,7 +11,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/booth" element={<BoothPage />} />
-        <Route path="/join/:id" element={<BoothPage />} />
+        <Route path="/strip" element={<SharePage />} />
         <Route path="/strip/:id" element={<SharePage />} />
         <Route path="/sample" element={<SharePage isSample />} />
         <Route path="*" element={<Navigate to="/" replace />} />
