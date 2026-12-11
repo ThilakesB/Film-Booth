@@ -82,12 +82,12 @@ interface Fly {
 
 const FONT = '"Playfair Display","Dancing Script",Georgia,serif';
 const PALETTE = {
-  bg: '#EFECE6',
-  red: '#8A1B1E',     // archival rose
-  blue: '#1E4631',    // botanical stem & leaf
-  line: '#FFDAD7',    // rose petal highlight
-  text: '#141413',    // carbon ink
-  vein: '#EFECE6',
+  bg: '#FFE9A8',
+  red: '#E4002B',     // rose
+  blue: '#0F5132',    // stem & leaf
+  line: '#FFC2C2',    // rose petal highlight
+  text: '#1A1A1A',    // ink
+  vein: '#FFE9A8',
 };
 
 export function OpeningSplash({ onDone }: { onDone: () => void }) {
@@ -1173,7 +1173,7 @@ export function OpeningSplash({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 bg-[#EFECE6] text-[#141413] transition-opacity duration-300 ease-out ${
+      className={`fixed inset-0 z-50 bg-[#FFE9A8] text-[#1A1A1A] transition-opacity duration-300 ease-out ${
         fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
