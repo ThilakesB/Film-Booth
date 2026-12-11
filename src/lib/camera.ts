@@ -131,17 +131,13 @@ function drawPaperBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, 
 }
 
 export async function exportStripAsJpg(session: StripSession, paper: PaperId): Promise<void> {
-  const size = 960;
-  const width = size;
-  const height = size;
-  const padding = 36;
-  const gap = 16;
-  const footerH = 88;
-  const gridW = width - padding * 2;
-  const gridH = height - padding * 2 - footerH - gap;
-  const cellW = (gridW - gap) / 2;
-  const cellH = (gridH - gap) / 2;
-  const halfW = cellW / 2;
+  const width = 760;
+  const padding = 40;
+  const gap = 20;
+  const frameW = width - padding * 2;
+  const frameH = Math.round(frameW * 0.75); // 4:3
+  const footerH = 108;
+  const height = padding * 2 + frameH * 4 + gap * 4 + footerH;
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -152,81 +148,78 @@ export async function exportStripAsJpg(session: StripSession, paper: PaperId): P
   drawPaperBackdrop(ctx, width, height, paper);
 
   // Outer hairline border
-  const darkPaper = paper === 'starry';
-  ctx.strokeStyle = darkPaper ? '#4A4641' : '#C7C2B8';
+  ctx.strokeStyle = paper === 'starry' ? '#4A4641' : '#C7C2B8';
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, width - 2, height - 2);
 
   for (let i = 0; i < 4; i++) {
-    const col = i % 2;
-    const row = Math.floor(i / 2);
-    const x = padding + col * (cellW + gap);
-    const y = padding + row * (cellH + gap);
+    const y = padding + i * (frameH + gap);
+    const halfW = frameW / 2;
 
     ctx.fillStyle = '#141413';
-    ctx.fillRect(x, y, cellW, cellH);
+    ctx.fillRect(padding, y, frameW, frameH);
 
     const leftSrc = session.framesA[i];
     const rightSrc = session.framesB[i];
 
     if (leftSrc) {
       const leftImg = await loadImage(leftSrc);
-      drawCoverImage(ctx, leftImg, x, y, halfW, cellH);
+      drawCoverImage(ctx, leftImg, padding, y, halfW, frameH);
     }
     if (rightSrc) {
       const rightImg = await loadImage(rightSrc);
-      drawCoverImage(ctx, rightImg, x + halfW, y, halfW, cellH);
+      drawCoverImage(ctx, rightImg, padding + halfW, y, halfW, frameH);
     }
 
     // Center seam & frame border
     ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = 2;
-    ctx.strokeRect(x, y, cellW, cellH);
+    ctx.strokeRect(padding, y, frameW, frameH);
     ctx.beginPath();
-    ctx.moveTo(x + halfW, y);
-    ctx.lineTo(x + halfW, y + cellH);
+    ctx.moveTo(padding + halfW, y);
+    ctx.lineTo(padding + halfW, y + frameH);
     ctx.stroke();
 
     // Dashed heart on Pose 1
     if (i === 0) {
       ctx.save();
-      ctx.translate(x + halfW, y + cellH / 2);
+      ctx.translate(padding + halfW, y + frameH / 2);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
       ctx.beginPath();
-      ctx.moveTo(0, 15);
-      ctx.bezierCurveTo(-20, 2, -20, -15, -8, -15);
-      ctx.bezierCurveTo(-2, -15, 0, -8, 0, -8);
-      ctx.bezierCurveTo(0, -8, 2, -15, 8, -15);
-      ctx.bezierCurveTo(20, -15, 20, 2, 0, 15);
+      ctx.moveTo(0, 18);
+      ctx.bezierCurveTo(-24, 2, -24, -18, -10, -18);
+      ctx.bezierCurveTo(-3, -18, 0, -10, 0, -10);
+      ctx.bezierCurveTo(0, -10, 3, -18, 10, -18);
+      ctx.bezierCurveTo(24, -18, 24, 2, 0, 18);
       ctx.stroke();
       ctx.restore();
     }
   }
 
   // Footer stamp box
-  const footerY = padding + gridH + gap;
-  ctx.fillStyle = darkPaper ? '#1E1B18' : '#FFFFFF';
-  ctx.fillRect(padding, footerY, gridW, footerH);
-  ctx.strokeStyle = darkPaper ? '#4A4641' : '#C7C2B8';
+  const footerY = padding + 4 * (frameH + gap);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(padding, footerY, frameW, footerH);
+  ctx.strokeStyle = '#C7C2B8';
   ctx.lineWidth = 2;
-  ctx.strokeRect(padding, footerY, gridW, footerH);
+  ctx.strokeRect(padding, footerY, frameW, footerH);
 
-  ctx.fillStyle = darkPaper ? '#EFECE6' : '#141413';
-  ctx.font = '700 30px "Dancing Script", Georgia, serif';
-  ctx.fillText('Filmbooth', padding + 22, footerY + 42);
+  ctx.fillStyle = '#141413';
+  ctx.font = '700 32px "Dancing Script", Georgia, serif';
+  ctx.fillText('Filmbooth', padding + 24, footerY + 50);
 
   const filmStamp = '35MM FILM';
-  ctx.fillStyle = darkPaper ? '#EFECE6' : '#4A4641';
-  ctx.font = '500 15px "Source Code Pro", monospace';
+  ctx.fillStyle = '#4A4641';
+  ctx.font = '500 16px "Source Code Pro", monospace';
   const metrics = ctx.measureText(filmStamp);
-  ctx.fillText(filmStamp, padding + gridW - metrics.width - 22, footerY + 40);
+  ctx.fillText(filmStamp, padding + frameW - metrics.width - 24, footerY + 46);
 
   const dateLine = formatStripTimestamp(session.completedAt ?? session.createdAt);
-  ctx.fillStyle = darkPaper ? '#C7C2B8' : '#625E58';
+  ctx.fillStyle = '#625E58';
   ctx.font = '500 13px "Source Code Pro", monospace';
-  ctx.fillText(dateLine, padding + 22, footerY + 70);
+  ctx.fillText(dateLine, padding + 24, footerY + 82);
 
   const link = document.createElement('a');
   link.download = `filmbooth-${session.id}.jpg`;

@@ -123,23 +123,23 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Right: Square 2×2 4-Pose Split Strip Preview */}
+        {/* Right: Torn-edge 4-Pose Split Strip Preview */}
         <section className="lg:col-span-7 flex justify-center">
           <div
             style={getPaperBackgroundStyle(selectedPaper)}
-            className="paper-elevation relative w-full max-w-[440px] aspect-square p-4 sm:p-5 border border-[#C7C2B8] flex flex-col justify-between gap-2.5 transition-colors duration-250"
+            className="paper-elevation relative w-80 p-4 border border-[#C7C2B8] transition-colors duration-250"
           >
-            <div className="grid grid-cols-2 grid-rows-2 gap-2 flex-1 min-h-0">
+            <div className="flex flex-col gap-2">
               {/* Frame 1 with center dashed heart */}
-              <div className="relative grid grid-cols-2 bg-[#141413] h-full min-h-0 border border-[#C7C2B8]">
+              <div className="relative grid grid-cols-2 bg-[#141413] aspect-[4/3] border border-[#C7C2B8]">
                 <div className="relative border-r border-[#C7C2B8]/50 overflow-hidden">
                   <img
                     src={SAMPLE_LEFT_FRAMES[0]}
                     alt="Sample pose 1 left half"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-[#141413]/80">
-                    <span className="font-mono text-[10px] text-[#FFFFFF]">person 1</span>
+                  <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 bg-[#141413]/80">
+                    <span className="font-mono text-[11px] text-[#FFFFFF]">person 1</span>
                   </div>
                 </div>
                 <div className="relative overflow-hidden">
@@ -148,12 +148,12 @@ export function LandingPage() {
                     alt="Sample pose 1 right half"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-[#141413]/80">
-                    <span className="font-mono text-[10px] text-[#FFFFFF]">person 2</span>
+                  <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-[#141413]/80">
+                    <span className="font-mono text-[11px] text-[#FFFFFF]">person 2</span>
                   </div>
                 </div>
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                  <DashedHeart width={30} height={26} />
+                  <DashedHeart width={38} height={34} />
                 </div>
               </div>
 
@@ -161,7 +161,7 @@ export function LandingPage() {
               {[1, 2, 3].map((idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-2 bg-[#141413] h-full min-h-0 border border-[#C7C2B8]"
+                  className="grid grid-cols-2 bg-[#141413] aspect-[4/3] border border-[#C7C2B8]"
                 >
                   <div className="relative border-r border-[#C7C2B8]/50 overflow-hidden">
                     <img
@@ -185,7 +185,7 @@ export function LandingPage() {
             </div>
 
             <div
-              className={`shrink-0 px-3 py-2 border flex flex-col gap-0.5 ${
+              className={`mt-2 px-3 py-2 border flex flex-col gap-0.5 ${
                 darkPaper
                   ? 'bg-[#1E1B18] border-[#4A4641] text-[#EFECE6]'
                   : 'bg-[#FFFFFF] border-[#C7C2B8] text-[#141413]'
