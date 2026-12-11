@@ -525,89 +525,91 @@ export function BoothPage() {
             </div>
           </div>
 
-          {/* Live 4-Pose Strip Preview */}
+          {/* Live 4-Pose Square Strip Preview */}
           <div
             style={getPaperBackgroundStyle(paper)}
-            className="paper-elevation p-4 border border-[#C7C2B8] flex flex-col gap-2"
+            className="paper-elevation w-full aspect-square p-3 sm:p-4 border border-[#C7C2B8] flex flex-col justify-between gap-2"
           >
-            {[0, 1, 2, 3].map((idx) => {
-              const isCurrentPose = idx === activePose;
-              const leftSrc = framesA[idx];
-              const rightSrc = framesB[idx];
+            <div className="grid grid-cols-2 grid-rows-2 gap-1.5 flex-1 min-h-0">
+              {[0, 1, 2, 3].map((idx) => {
+                const isCurrentPose = idx === activePose;
+                const leftSrc = framesA[idx];
+                const rightSrc = framesB[idx];
 
-              return (
-                <div
-                  key={idx}
-                  className={`relative grid grid-cols-2 bg-[#141413] aspect-[4/3] ${
-                    isCurrentPose ? 'border-2 border-[#8A1B1E]' : 'border border-[#C7C2B8]'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    disabled={countdown !== null}
-                    onClick={() => {
-                      setActivePose(idx);
-                      setActiveSide('left');
-                    }}
-                    className={`border-r border-[#C7C2B8]/50 overflow-hidden flex items-center justify-center text-left disabled:cursor-not-allowed ${
-                      isCurrentPose && activeSide === 'left' ? 'ring-2 ring-inset ring-[#8A1B1E]' : ''
+                return (
+                  <div
+                    key={idx}
+                    className={`relative grid grid-cols-2 bg-[#141413] h-full min-h-0 ${
+                      isCurrentPose ? 'border-2 border-[#8A1B1E]' : 'border border-[#C7C2B8]'
                     }`}
                   >
-                    {leftSrc ? (
-                      <img
-                        src={leftSrc}
-                        alt={`Pose ${idx + 1} left half`}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="font-mono text-[11px] text-[#FFFFFF]/80 tabular-nums">
-                        {isCurrentPose && activeSide === 'left' ? `0${idx + 1} · LIVE` : `0${idx + 1}`}
-                      </span>
-                    )}
-                  </button>
+                    <button
+                      type="button"
+                      disabled={countdown !== null}
+                      onClick={() => {
+                        setActivePose(idx);
+                        setActiveSide('left');
+                      }}
+                      className={`border-r border-[#C7C2B8]/50 overflow-hidden flex items-center justify-center text-left disabled:cursor-not-allowed ${
+                        isCurrentPose && activeSide === 'left' ? 'ring-2 ring-inset ring-[#8A1B1E]' : ''
+                      }`}
+                    >
+                      {leftSrc ? (
+                        <img
+                          src={leftSrc}
+                          alt={`Pose ${idx + 1} left half`}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="font-mono text-[10px] text-[#FFFFFF]/80 tabular-nums">
+                          {isCurrentPose && activeSide === 'left' ? `0${idx + 1}·LIVE` : `0${idx + 1}`}
+                        </span>
+                      )}
+                    </button>
 
-                  <button
-                    type="button"
-                    disabled={countdown !== null}
-                    onClick={() => {
-                      setActivePose(idx);
-                      setActiveSide('right');
-                    }}
-                    className={`overflow-hidden flex items-center justify-center text-left disabled:cursor-not-allowed ${
-                      isCurrentPose && activeSide === 'right' ? 'ring-2 ring-inset ring-[#8A1B1E]' : ''
-                    }`}
-                  >
-                    {rightSrc ? (
-                      <img
-                        src={rightSrc}
-                        alt={`Pose ${idx + 1} right half`}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="font-mono text-[10px] text-[#FFFFFF]/55">
-                        {isCurrentPose && activeSide === 'right' ? 'LIVE' : 'person 2'}
-                      </span>
-                    )}
-                  </button>
+                    <button
+                      type="button"
+                      disabled={countdown !== null}
+                      onClick={() => {
+                        setActivePose(idx);
+                        setActiveSide('right');
+                      }}
+                      className={`overflow-hidden flex items-center justify-center text-left disabled:cursor-not-allowed ${
+                        isCurrentPose && activeSide === 'right' ? 'ring-2 ring-inset ring-[#8A1B1E]' : ''
+                      }`}
+                    >
+                      {rightSrc ? (
+                        <img
+                          src={rightSrc}
+                          alt={`Pose ${idx + 1} right half`}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="font-mono text-[9px] text-[#FFFFFF]/55">
+                          {isCurrentPose && activeSide === 'right' ? 'LIVE' : 'p2'}
+                        </span>
+                      )}
+                    </button>
 
-                  {idx === 0 && (
-                    <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                      <DashedHeart width={26} height={24} />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    {idx === 0 && (
+                      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                        <DashedHeart width={20} height={18} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
 
             <div
-              className={`px-3 py-2 border flex flex-col gap-0.5 ${
+              className={`shrink-0 px-3 py-1.5 border flex flex-col gap-0.5 ${
                 isDarkPaper(paper)
                   ? 'bg-[#1E1B18] border-[#4A4641] text-[#EFECE6]'
                   : 'bg-[#FFFFFF] border-[#C7C2B8] text-[#141413]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-display text-lg font-bold">Filmbooth</span>
+                <span className="font-display text-base font-bold">Filmbooth</span>
                 <span className="font-mono text-[10px] uppercase opacity-75">35MM FILM</span>
               </div>
               <span className="font-mono text-[10px] opacity-65 tabular-nums">

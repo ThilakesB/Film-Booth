@@ -133,55 +133,57 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
 
       {/* Main Two-Column Showcase */}
       <main className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start flex-1 bg-[#FFE9A8]/85 rounded-lg p-3 -m-3">
-        {/* Left: Completed Split Strip */}
+        {/* Left: Completed Square Split Strip */}
         <section className="lg:col-span-6 flex justify-center">
           <div
             style={getPaperBackgroundStyle(paper)}
-            className="paper-elevation w-80 sm:w-96 p-6 border border-[#C7C2B8] flex flex-col gap-2 transition-colors duration-250"
+            className="paper-elevation w-full max-w-[440px] aspect-square p-4 sm:p-5 border border-[#C7C2B8] flex flex-col justify-between gap-2.5 transition-colors duration-250"
           >
-            {[0, 1, 2, 3].map((idx) => (
-              <div
-                key={idx}
-                className="relative grid grid-cols-2 bg-[#141413] aspect-[4/3] border border-[#FFFFFF]"
-              >
-                <div className="border-r border-[#FFFFFF] overflow-hidden">
-                  {session.framesA[idx] && (
-                    <img
-                      src={session.framesA[idx]}
-                      alt={`Pose ${idx + 1} left half`}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
-                </div>
-                <div className="overflow-hidden flex items-center justify-center">
-                  {session.framesB[idx] ? (
-                    <img
-                      src={session.framesB[idx]}
-                      alt={`Pose ${idx + 1} right half`}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="font-mono text-[11px] text-[#FFFFFF]/70">person 2</span>
-                  )}
-                </div>
-                {idx === 0 && (
-                  <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                    <DashedHeart width={30} height={26} />
+            <div className="grid grid-cols-2 grid-rows-2 gap-2 flex-1 min-h-0">
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="relative grid grid-cols-2 bg-[#141413] h-full min-h-0 border border-[#FFFFFF]"
+                >
+                  <div className="border-r border-[#FFFFFF] overflow-hidden">
+                    {session.framesA[idx] && (
+                      <img
+                        src={session.framesA[idx]}
+                        alt={`Pose ${idx + 1} left half`}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
                   </div>
-                )}
-              </div>
-            ))}
+                  <div className="overflow-hidden flex items-center justify-center">
+                    {session.framesB[idx] ? (
+                      <img
+                        src={session.framesB[idx]}
+                        alt={`Pose ${idx + 1} right half`}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="font-mono text-[11px] text-[#FFFFFF]/70">person 2</span>
+                    )}
+                  </div>
+                  {idx === 0 && (
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                      <DashedHeart width={26} height={22} />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
 
             {/* Strip Footer Stamp */}
             <div
-              className={`px-4 py-2.5 border flex flex-col gap-1 ${
+              className={`shrink-0 px-4 py-2 border flex flex-col gap-0.5 ${
                 darkPaper
                   ? 'bg-[#1E1B18] border-[#4A4641] text-[#EFECE6]'
                   : 'bg-[#FFFFFF] border-[#C7C2B8] text-[#141413]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-display text-[24px] leading-8 font-bold">Filmbooth</span>
+                <span className="font-display text-[22px] leading-7 font-bold">Filmbooth</span>
                 <span className="font-mono text-[11px] uppercase opacity-80">35MM FILM</span>
               </div>
               <span className="font-mono text-[10px] opacity-65 tabular-nums">
