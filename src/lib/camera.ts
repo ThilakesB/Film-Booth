@@ -80,10 +80,40 @@ export function captureMonochromeFrame(
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
     img.onerror = reject;
     img.src = src;
   });
+}
+
+function drawMonochromeCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number
+) {
+  const targetRatio = dw / dh;
+  const srcRatio = img.width / img.height;
+  let sx = 0;
+  let sy = 0;
+  let sw = img.width;
+  let sh = img.height;
+
+  if (srcRatio > targetRatio) {
+    sw = img.height * targetRatio;
+    sx = (img.width - sw) / 2;
+  } else {
+    sh = img.width / targetRatio;
+    sy = (img.height - sh) / 2;
+  }
+
+  ctx.save();
+  ctx.filter = 'grayscale(100%) contrast(120%) brightness(102%)';
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+  ctx.restore();
 }
 
 function drawPaperBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, paper: PaperId) {
@@ -166,11 +196,11 @@ export async function exportStripAsJpg(session: StripSession, paper: PaperId): P
 
     if (leftSrc) {
       const leftImg = await loadImage(leftSrc);
-      ctx.drawImage(leftImg, padding, y, halfW, frameH);
+      drawMonochromeCover(ctx, leftImg, padding, y, halfW, frameH);
     }
     if (rightSrc) {
       const rightImg = await loadImage(rightSrc);
-      ctx.drawImage(rightImg, padding + halfW, y, halfW, frameH);
+      drawMonochromeCover(ctx, rightImg, padding + halfW, y, halfW, frameH);
     }
 
     // Center seam & frame border

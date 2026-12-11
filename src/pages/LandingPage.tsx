@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Contrast, Heart } from 'lucide-react';
 import { PAPERS, type PaperId } from '../../shared/types';
-import { formatStripTimestamp, getPaperBackgroundStyle, isDarkPaper } from '../lib/textures';
+import {
+  SAMPLE_LEFT_FRAMES,
+  SAMPLE_RIGHT_FRAMES,
+  formatStripTimestamp,
+  getPaperBackgroundStyle,
+  isDarkPaper,
+} from '../lib/textures';
 import { DashedHeart, StarMark } from '../components/BrandMarks';
 import { OpeningSplash } from '../components/OpeningSplash';
 import { SandalRoseBackdrop } from '../components/SandalRoseBackdrop';
@@ -126,12 +132,24 @@ export function LandingPage() {
             <div className="flex flex-col gap-2">
               {/* Frame 1 with center dashed heart */}
               <div className="relative grid grid-cols-2 bg-[#141413] aspect-[4/3] border border-[#C7C2B8]">
-                <div className="border-r border-[#C7C2B8]/50 flex items-end justify-start p-1.5">
-                  <span className="font-mono text-[11px] text-[#FFFFFF]/80">your half</span>
+                <div className="relative border-r border-[#C7C2B8]/50 overflow-hidden">
+                  <img
+                    src={SAMPLE_LEFT_FRAMES[0]}
+                    alt="Sample pose 1 left half"
+                    className="w-full h-full object-cover bw-classic opacity-80"
+                  />
+                  <div className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 bg-[#141413]/80">
+                    <span className="font-mono text-[11px] text-[#FFFFFF]">your half</span>
+                  </div>
                 </div>
-                <div className="p-1.5 flex items-center justify-center">
-                  <div className="w-full h-full border border-dashed border-[#C7C2B8]/60 flex items-end justify-center pb-2">
-                    <span className="text-xs font-medium text-[#FFFFFF]/90">their half</span>
+                <div className="relative overflow-hidden">
+                  <img
+                    src={SAMPLE_RIGHT_FRAMES[0]}
+                    alt="Sample pose 1 right half"
+                    className="w-full h-full object-cover bw-classic opacity-80"
+                  />
+                  <div className="absolute inset-1.5 border border-dashed border-[#FFFFFF]/70 flex items-end justify-center pb-1.5 bg-[#141413]/35">
+                    <span className="text-xs font-medium text-[#FFFFFF]">their half</span>
                   </div>
                 </div>
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -140,17 +158,28 @@ export function LandingPage() {
               </div>
 
               {/* Frames 2-4 */}
-              {[2, 3, 4].map((n) => (
+              {[1, 2, 3].map((idx) => (
                 <div
-                  key={n}
+                  key={idx}
                   className="grid grid-cols-2 bg-[#141413] aspect-[4/3] border border-[#C7C2B8]"
                 >
-                  <div className="border-r border-[#C7C2B8]/50 flex items-end justify-start p-1.5">
-                    <span className="font-mono text-[10px] text-[#FFFFFF]/40 tabular-nums">
-                      0{n}
+                  <div className="relative border-r border-[#C7C2B8]/50 overflow-hidden">
+                    <img
+                      src={SAMPLE_LEFT_FRAMES[idx]}
+                      alt={`Sample pose ${idx + 1} left half`}
+                      className="w-full h-full object-cover bw-classic opacity-85"
+                    />
+                    <span className="absolute bottom-1 left-1.5 font-mono text-[10px] text-[#FFFFFF]/80 tabular-nums">
+                      0{idx + 1}
                     </span>
                   </div>
-                  <div />
+                  <div className="relative overflow-hidden">
+                    <img
+                      src={SAMPLE_RIGHT_FRAMES[idx]}
+                      alt={`Sample pose ${idx + 1} right half`}
+                      className="w-full h-full object-cover bw-classic opacity-85"
+                    />
+                  </div>
                 </div>
               ))}
             </div>

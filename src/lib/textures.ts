@@ -87,72 +87,22 @@ export function formatStripTimestamp(iso?: string | null): string {
   return `${datePart.toUpperCase()} · ${timePart.toUpperCase()}`;
 }
 
+export const SAMPLE_LEFT_FRAMES = [
+  '/images/sample-strip/1.jpeg',
+  '/images/sample-strip/3.jpeg',
+  '/images/sample-strip/5.jpeg',
+  '/images/sample-strip/7.jpeg',
+];
+
+export const SAMPLE_RIGHT_FRAMES = [
+  '/images/sample-strip/2.jpeg',
+  '/images/sample-strip/4.jpeg',
+  '/images/sample-strip/6.jpeg',
+  '/images/sample-strip/8.jpeg',
+];
+
 export function generateSampleHalfFrame(poseIndex: number, side: 'left' | 'right'): string {
-  const canvas = document.createElement('canvas');
-  canvas.width = 360;
-  canvas.height = 480;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return '';
-
-  // Rich silver-gelatin gradient backdrop
-  const bg = ctx.createLinearGradient(0, 0, 360, 480);
-  const baseTone = side === 'left' ? 38 + poseIndex * 5 : 46 + poseIndex * 4;
-  bg.addColorStop(0, `rgb(${baseTone + 24}, ${baseTone + 24}, ${baseTone + 24})`);
-  bg.addColorStop(1, `rgb(${baseTone - 12}, ${baseTone - 12}, ${baseTone - 12})`);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 360, 480);
-
-  // Studio key-light vignette
-  const lightX = side === 'left' ? 140 : 220;
-  const rad = ctx.createRadialGradient(lightX, 175, 20, lightX, 200, 240);
-  rad.addColorStop(0, 'rgba(245, 245, 245, 0.35)');
-  rad.addColorStop(1, 'rgba(10, 10, 10, 0.45)');
-  ctx.fillStyle = rad;
-  ctx.fillRect(0, 0, 360, 480);
-
-  // Expressive silhouette variations per pose
-  const tilt = (poseIndex % 2 === 0 ? 1 : -1) * (side === 'left' ? 0.06 : -0.06);
-  const headX = side === 'left' ? 195 + poseIndex * 4 : 165 - poseIndex * 4;
-  const headY = 178 + (poseIndex === 2 ? -10 : 0);
-
-  ctx.save();
-  ctx.translate(headX, headY);
-  ctx.rotate(tilt);
-
-  // Shoulders
-  ctx.fillStyle = '#181817';
-  ctx.beginPath();
-  ctx.ellipse(0, 195, 130, 145, 0, Math.PI, Math.PI * 2);
-  ctx.fill();
-
-  // Neck & head
-  ctx.fillStyle = '#DCDAD5';
-  ctx.fillRect(-20, 46, 40, 56);
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 54, 68, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Hair / shadow contour
-  ctx.fillStyle = '#1A1A19';
-  ctx.beginPath();
-  ctx.ellipse(side === 'left' ? -6 : 6, -24, 58, 46, 0, Math.PI * 0.9, Math.PI * 2.1);
-  ctx.fill();
-
-  // Subtle facial shadow
-  ctx.fillStyle = 'rgba(20, 20, 19, 0.14)';
-  ctx.beginPath();
-  ctx.ellipse(side === 'left' ? 18 : -18, 6, 26, 48, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
-
-  // Film frame edge & grain
-  ctx.fillStyle = 'rgba(255,255,255,0.03)';
-  for (let i = 0; i < 650; i++) {
-    const gx = (i * 73) % 360;
-    const gy = (i * 137) % 480;
-    ctx.fillRect(gx, gy, 1.5, 1.5);
-  }
-
-  return canvas.toDataURL('image/jpeg', 0.86);
+  return side === 'left'
+    ? SAMPLE_LEFT_FRAMES[poseIndex % SAMPLE_LEFT_FRAMES.length]
+    : SAMPLE_RIGHT_FRAMES[poseIndex % SAMPLE_RIGHT_FRAMES.length];
 }

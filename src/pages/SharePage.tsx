@@ -167,7 +167,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
                     <img
                       src={session.framesA[idx]}
                       alt={`Pose ${idx + 1} left half`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover bw-classic"
                     />
                   )}
                 </div>
@@ -176,7 +176,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
                     <img
                       src={session.framesB[idx]}
                       alt={`Pose ${idx + 1} right half`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover bw-classic"
                     />
                   ) : (
                     <span className="font-mono text-[11px] text-[#FFFFFF]/70">their half</span>
