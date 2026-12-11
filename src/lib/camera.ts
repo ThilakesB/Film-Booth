@@ -7,7 +7,7 @@ export function captureCameraFrame(
   mirror = true
 ): string {
   const width = 360;
-  const height = 480;
+  const height = 540;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -21,7 +21,7 @@ export function captureCameraFrame(
     return '';
   }
 
-  // Center-crop to 3:4 portrait half-frame in natural camera color
+  // Center-crop to 2:3 portrait half-frame matching the split viewfinder and strip slots
   const targetRatio = width / height;
   const srcRatio = srcW / srcH;
   let sx = 0;

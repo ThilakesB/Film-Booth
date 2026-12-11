@@ -5,7 +5,6 @@ import {
   Camera,
   Music,
   RefreshCw,
-  Users,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -24,6 +23,11 @@ import { DashedHeart } from '../components/BrandMarks';
 import { SandalRoseBackdrop } from '../components/SandalRoseBackdrop';
 
 type BoothSide = 'left' | 'right';
+
+const SHOWCASE_IMAGES: Record<BoothSide, string> = {
+  left: '/images/showcase/pic1.jpeg',
+  right: '/images/showcase/pic2.jpeg',
+};
 
 export function BoothPage() {
   const [searchParams] = useSearchParams();
@@ -48,6 +52,7 @@ export function BoothPage() {
   const streamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const simCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const showcaseImgsRef = useRef<Partial<Record<BoothSide, HTMLImageElement>>>({});
   const stopBeatRef = useRef<(() => void) | null>(null);
 
   const currentSong = SONGS.find((s) => s.id === songId) ?? SONGS[0];
@@ -107,70 +112,52 @@ export function BoothPage() {
     }
   }, [activeSide, cameraMode]);
 
-  // Animate Studio Simulator Canvas when no webcam is attached
+  // Draw showcase pic1 / pic2 onto Studio Canvas when no webcam is attached
   useEffect(() => {
     if (cameraMode !== 'studio') return;
-    let rafId = 0;
-    const start = performance.now();
+    let cancelled = false;
+    const side = activeSide;
 
-    const drawFrame = (now: number) => {
+    const drawShowcase = () => {
+      if (cancelled) return;
       const canvas = simCanvasRef.current;
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const t = (now - start) / 1000;
       const w = canvas.width;
       const h = canvas.height;
-
-      const bg = ctx.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, '#5A4A42');
-      bg.addColorStop(1, '#2D2420');
-      ctx.fillStyle = bg;
+      ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, w, h);
 
-      const swayX = Math.sin(t * 1.1) * 8;
-      const swayY = Math.cos(t * 0.8) * 5;
+      const img = showcaseImgsRef.current[side];
+      if (!img || !img.complete || img.naturalWidth === 0) return;
 
-      // Warm key light
-      const light = ctx.createRadialGradient(
-        w * 0.45 + swayX,
-        h * 0.35 + swayY,
-        15,
-        w * 0.5,
-        h * 0.4,
-        220
-      );
-      light.addColorStop(0, 'rgba(255, 226, 194, 0.42)');
-      light.addColorStop(1, 'rgba(40, 26, 20, 0.45)');
-      ctx.fillStyle = light;
-      ctx.fillRect(0, 0, w, h);
-
-      // Subject silhouette in warm natural tones
-      ctx.save();
-      ctx.translate(w / 2 + swayX, h * 0.4 + swayY);
-      ctx.fillStyle = activeSide === 'left' ? '#7A2E2E' : '#2E4F7A';
-      ctx.beginPath();
-      ctx.ellipse(0, 175, 125, 140, 0, Math.PI, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#E8BE9E';
-      ctx.fillRect(-18, 44, 36, 52);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 52, 66, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#2B1F1B';
-      ctx.beginPath();
-      ctx.ellipse(-4, -22, 56, 44, 0, Math.PI * 0.9, Math.PI * 2.1);
-      ctx.fill();
-      ctx.restore();
-
-      rafId = requestAnimationFrame(drawFrame);
+      const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+      const drawW = img.naturalWidth * scale;
+      const drawH = img.naturalHeight * scale;
+      // Align left showcase flush right and right showcase flush left so pic1 & pic2 meet at center
+      const dx = side === 'left' ? w - drawW : 0;
+      const dy = (h - drawH) / 2;
+      ctx.drawImage(img, dx, dy, drawW, drawH);
     };
 
-    rafId = requestAnimationFrame(drawFrame);
-    return () => cancelAnimationFrame(rafId);
+    const existing = showcaseImgsRef.current[side];
+    if (existing && existing.complete && existing.naturalWidth > 0) {
+      drawShowcase();
+    } else {
+      const img = new Image();
+      img.onload = () => {
+        showcaseImgsRef.current[side] = img;
+        drawShowcase();
+      };
+      img.src = SHOWCASE_IMAGES[side];
+      showcaseImgsRef.current[side] = img;
+    }
+
+    return () => {
+      cancelled = true;
+    };
   }, [cameraMode, activeSide]);
 
   // Cleanup song beat on unmount
@@ -296,31 +283,38 @@ export function BoothPage() {
     navigate(`/strip/${id}`, { state: { session } });
   };
 
-  const renderLiveCamera = () => (
-    <>
-      {cameraMode === 'webcam' ? (
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          className="w-full h-full object-cover -scale-x-100 transition-opacity duration-100"
-        />
-      ) : (
-        <canvas
-          ref={simCanvasRef}
-          width={360}
-          height={480}
-          className="w-full h-full object-cover transition-opacity duration-100"
-        />
-      )}
-      <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#141413] text-[#FFFFFF] font-mono text-[11px]">
-        {cameraMode === 'webcam' ? 'LIVE' : 'STUDIO'}
-      </div>
-      <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-sm bg-[#141413] text-[#FFFFFF] font-mono text-[11px] tabular-nums">
-        ISO 400 · 35MM
-      </div>
-    </>
-  );
+  const renderLiveCamera = (side: BoothSide) => {
+    const outerCorner = side === 'left' ? 'left-2' : 'right-2';
+    return (
+      <>
+        {cameraMode === 'webcam' ? (
+          <video
+            ref={videoRef}
+            playsInline
+            muted
+            className="w-full h-full object-cover -scale-x-100 transition-opacity duration-100"
+          />
+        ) : (
+          <canvas
+            ref={simCanvasRef}
+            width={360}
+            height={540}
+            className="w-full h-full object-contain bg-[#FFFFFF] transition-opacity duration-100"
+          />
+        )}
+        <div
+          className={`absolute top-2 ${outerCorner} px-2 py-0.5 rounded-full bg-[#141413] text-[#FFFFFF] font-mono text-[11px]`}
+        >
+          {cameraMode === 'webcam' ? 'LIVE' : 'STUDIO'}
+        </div>
+        <div
+          className={`absolute bottom-2 ${outerCorner} px-2 py-0.5 rounded-sm bg-[#141413] text-[#FFFFFF] font-mono text-[11px] tabular-nums`}
+        >
+          ISO 400 · 35MM
+        </div>
+      </>
+    );
+  };
 
   return (
     <div className="relative min-h-screen flex flex-col justify-between px-6 lg:px-12 py-6 max-w-6xl mx-auto gap-6">
@@ -419,17 +413,17 @@ export function BoothPage() {
 
           {/* Split Viewfinder Frame */}
           <div className="paper-elevation relative bg-[#FFFFFF] p-4 rounded-sm border border-[#C7C2B8]">
-            <div className="grid grid-cols-2 bg-[#141413] aspect-[4/3] overflow-hidden border border-[#C7C2B8] relative">
-              {/* Left Half: Live when shooting left, or Person 1 captured frame / switch button */}
+            <div className="grid grid-cols-2 bg-[#FFFFFF] aspect-[4/3] overflow-hidden border border-[#C7C2B8] relative">
+              {/* Left Half: Live when shooting left, or Person 1 captured frame / showcase pic1 */}
               {activeSide === 'left' ? (
-                <div className="relative overflow-hidden border-r border-[#C7C2B8]/50">
-                  {renderLiveCamera()}
+                <div className="relative overflow-hidden border-r border-[#C7C2B8]/70 bg-[#FFFFFF]">
+                  {renderLiveCamera('left')}
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => switchSide('left')}
-                  className="relative overflow-hidden border-r border-[#C7C2B8]/50 bg-[#1C1C1A] text-left group"
+                  className="relative overflow-hidden border-r border-[#C7C2B8]/70 bg-[#FFFFFF] text-left group"
                 >
                   {framesA[activePose] ? (
                     <>
@@ -443,27 +437,30 @@ export function BoothPage() {
                       </span>
                     </>
                   ) : (
-                    <div className="w-full h-full p-5 flex items-center justify-center">
-                      <div className="w-full h-full border border-dashed border-[#C7C2B8]/60 flex flex-col items-center justify-center gap-2 p-4 text-center text-[#FFFFFF] group-hover:border-[#FFFFFF]">
-                        <Users className="w-7 h-7 opacity-75" strokeWidth={1.5} aria-hidden="true" />
-                        <span className="text-sm font-semibold">Person 1 · Left</span>
-                        <span className="font-mono text-[11px] text-[#E5E2E0]">
-                          Tap to shoot this half
-                        </span>
-                      </div>
-                    </div>
+                    <>
+                      <img
+                        src={SHOWCASE_IMAGES.left}
+                        alt="Person 1 preview"
+                        className="w-full h-full object-contain object-right bg-[#FFFFFF]"
+                      />
+                      <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-[#141413]/80 text-[#FFFFFF] font-mono text-[11px] group-hover:bg-[#141413]">
+                        Person 1 · Tap to shoot
+                      </span>
+                    </>
                   )}
                 </button>
               )}
 
-              {/* Right Half: Live when shooting right, or Person 2 captured frame / switch button */}
+              {/* Right Half: Live when shooting right, or Person 2 captured frame / showcase pic2 */}
               {activeSide === 'right' ? (
-                <div className="relative overflow-hidden">{renderLiveCamera()}</div>
+                <div className="relative overflow-hidden bg-[#FFFFFF]">
+                  {renderLiveCamera('right')}
+                </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => switchSide('right')}
-                  className="relative overflow-hidden bg-[#1C1C1A] text-left group"
+                  className="relative overflow-hidden bg-[#FFFFFF] text-left group"
                 >
                   {framesB[activePose] ? (
                     <>
@@ -477,15 +474,16 @@ export function BoothPage() {
                       </span>
                     </>
                   ) : (
-                    <div className="w-full h-full p-5 flex items-center justify-center">
-                      <div className="w-full h-full border border-dashed border-[#C7C2B8]/60 flex flex-col items-center justify-center gap-2 p-4 text-center text-[#FFFFFF] group-hover:border-[#FFFFFF]">
-                        <Users className="w-7 h-7 opacity-75" strokeWidth={1.5} aria-hidden="true" />
-                        <span className="text-sm font-semibold">Person 2 · Right</span>
-                        <span className="font-mono text-[11px] text-[#E5E2E0]">
-                          Tap to shoot this half
-                        </span>
-                      </div>
-                    </div>
+                    <>
+                      <img
+                        src={SHOWCASE_IMAGES.right}
+                        alt="Person 2 preview"
+                        className="w-full h-full object-contain object-left bg-[#FFFFFF]"
+                      />
+                      <span className="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full bg-[#141413]/80 text-[#FFFFFF] font-mono text-[11px] group-hover:bg-[#141413]">
+                        Person 2 · Tap to shoot
+                      </span>
+                    </>
                   )}
                 </button>
               )}
