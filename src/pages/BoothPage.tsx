@@ -3,10 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Camera,
-  Music,
   RefreshCw,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import {
   PAPERS,
@@ -16,7 +13,7 @@ import {
   type StripSession,
 } from '../../shared/types';
 import { captureCameraFrame } from '../lib/camera';
-import { playShutterSound, playTickSound, startSongBeat } from '../lib/audio';
+import { playShutterSound, playTickSound } from '../lib/audio';
 import { generateLocalSessionId, saveLocalSession } from '../lib/session';
 import { formatStripTimestamp, getPaperBackgroundStyle, isDarkPaper } from '../lib/textures';
 import { DashedHeart } from '../components/BrandMarks';
@@ -46,16 +43,13 @@ export function BoothPage() {
   const [activePose, setActivePose] = useState(0);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [flash, setFlash] = useState(false);
-  const [beatPlaying, setBeatPlaying] = useState(false);
 
   const [cameraMode, setCameraMode] = useState<'webcam' | 'studio'>('webcam');
   const streamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const simCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const showcaseImgsRef = useRef<Partial<Record<BoothSide, HTMLImageElement>>>({});
-  const stopBeatRef = useRef<(() => void) | null>(null);
 
-  const currentSong = SONGS.find((s) => s.id === songId) ?? SONGS[0];
   const capturedCountA = framesA.filter((f) => f !== null).length;
   const capturedCountB = framesB.filter((f) => f !== null).length;
   const allCaptured = capturedCountA === 4 && capturedCountB === 4;
@@ -159,24 +153,6 @@ export function BoothPage() {
       cancelled = true;
     };
   }, [cameraMode, activeSide]);
-
-  // Cleanup song beat on unmount
-  useEffect(() => {
-    return () => {
-      if (stopBeatRef.current) stopBeatRef.current();
-    };
-  }, []);
-
-  const toggleBeat = () => {
-    if (beatPlaying) {
-      if (stopBeatRef.current) stopBeatRef.current();
-      stopBeatRef.current = null;
-      setBeatPlaying(false);
-    } else {
-      stopBeatRef.current = startSongBeat(currentSong);
-      setBeatPlaying(true);
-    }
-  };
 
   const switchSide = (nextSide: BoothSide) => {
     if (countdown !== null) return;
@@ -325,30 +301,6 @@ export function BoothPage() {
           <ArrowLeft className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
           <span className="font-display text-[26px] leading-8 font-bold">FILMBOOTH</span>
         </Link>
-
-        {/* Active Song Beat Pill */}
-        <button
-          type="button"
-          onClick={toggleBeat}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F7F4EE] border border-[#C7C2B8] text-[#141413] text-xs font-medium tracking-[0.5px] transition-colors duration-150 hover:bg-[#EAE5DC]"
-        >
-          <Music className="w-4 h-4 text-[#4A4641]" strokeWidth={1.5} aria-hidden="true" />
-          <span>
-            {currentSong.title} · {currentSong.beatLabel}
-          </span>
-          {beatPlaying ? (
-            <Volume2 className="w-3.5 h-3.5 text-[#8A1B1E]" strokeWidth={1.5} aria-hidden="true" />
-          ) : (
-            <VolumeX className="w-3.5 h-3.5 text-[#625E58]" strokeWidth={1.5} aria-hidden="true" />
-          )}
-        </button>
-
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#EAE5DC] border border-[#C7C2B8] text-[#141413] font-mono text-[11px] tracking-[0.5px]">
-            <Camera className="w-4 h-4 text-[#4A4641]" strokeWidth={1.5} aria-hidden="true" />
-            <span>LIVE CAMERA</span>
-          </span>
-        </div>
       </header>
 
       {/* Studio Workspace */}
