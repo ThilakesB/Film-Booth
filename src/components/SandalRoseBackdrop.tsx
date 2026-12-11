@@ -8,9 +8,9 @@ const CFG = {
     wing: '#FFFFFF',   // butterfly wings
     vein: '#FFE9A8',   // leaf veins matching sandal background
   },
-  opacity: 1,
-  density: 1,
-  size: 0.42,
+  opacity: 0.92,
+  density: 0.95,
+  size: 0.2,
   butterflies: 3,
   boil: true,
   interactive: true,
@@ -751,7 +751,7 @@ export function SandalRoseBackdrop() {
       window.clearTimeout(spawnT);
       spawnT = window.setTimeout(() => {
         if (!document.hidden && flies.filter((f) => f.st !== 'leave').length < CFG.butterflies) {
-          spawnFly(W * (0.1 + Math.random() * 0.8), H * (0.35 + Math.random() * 0.5));
+          spawnFly(W * (0.1 + Math.random() * 0.8), H * (0.76 + Math.random() * 0.16));
         }
         scheduleFly();
       }, 2500 + Math.random() * 5000);
@@ -874,7 +874,7 @@ export function SandalRoseBackdrop() {
     };
 
     const plant = () => {
-      S = Math.min(H * CFG.size, 520);
+      S = Math.min(H * CFG.size, 220);
       const step = S * 0.62;
       const n = Math.ceil(W / step) + 1;
       const now = performance.now();
@@ -955,7 +955,7 @@ export function SandalRoseBackdrop() {
     let firstFly = 0;
     if (CFG.butterflies > 0) {
       scheduleFly();
-      firstFly = window.setTimeout(() => spawnFly(W * 0.2, H * 0.6), 3500);
+      firstFly = window.setTimeout(() => spawnFly(W * 0.2, H * 0.84), 3500);
     }
 
     return () => {

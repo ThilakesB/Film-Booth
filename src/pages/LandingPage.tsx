@@ -23,37 +23,37 @@ export function LandingPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between px-6 lg:px-12 py-8 max-w-6xl mx-auto">
+    <div className="relative min-h-screen flex flex-col justify-start gap-6 px-6 lg:px-12 pt-6 pb-28 max-w-6xl mx-auto">
       <SandalRoseBackdrop />
       {showSplash && <OpeningSplash onDone={handleSplashDone} />}
       {/* Top utility bar */}
-      <header className="flex items-center justify-between gap-4">
+      <header className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium tracking-[0.5px] text-[#4A4641]">
+          <span className="text-xs font-medium tracking-[0.5px] text-[#2D2A26]">
             FILMBOOTH
           </span>
-          <span className="font-mono text-[11px] tracking-[0.5px] text-[#4A4641]">
+          <span className="font-mono text-[11px] tracking-[0.5px] text-[#2D2A26]">
             · B&amp;W FILM BOOTH
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#EAE5DC] border border-[#C7C2B8] font-mono text-[11px] tracking-[0.5px] text-[#141413]">
-            <Contrast className="w-4 h-4 text-[#4A4641]" strokeWidth={1.5} aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#FAF7F2] border border-[#C7C2B8] font-mono text-[11px] tracking-[0.5px] text-[#141413]">
+            <Contrast className="w-4 h-4 text-[#2D2A26]" strokeWidth={1.5} aria-hidden="true" />
             <span>MONOCHROME ONLY</span>
           </span>
         </div>
       </header>
 
       {/* Main editorial split */}
-      <main className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center py-8">
+      <main className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start pt-2 pb-4">
         {/* Left: Brand & Editorial Statement */}
-        <section className="lg:col-span-5 flex flex-col items-start gap-6">
-          <div className="flex flex-col items-start gap-4">
-            <span className="font-display text-[26px] leading-8 font-bold text-[#4A4641]">
+        <section className="lg:col-span-5 flex flex-col items-start gap-5 bg-[#FFE9A8]/90 rounded-lg p-4 -m-4 lg:p-5 lg:-m-5">
+          <div className="flex flex-col items-start gap-3">
+            <span className="font-display text-[26px] leading-8 font-bold text-[#2D2A26]">
               FILMBOOTH
             </span>
 
-            <StarMark size={36} />
+            <StarMark size={32} />
 
             <h1 className="font-display text-[40px] leading-[46px] lg:text-[64px] lg:leading-[68px] font-bold text-[#141413] text-balance">
               4 Poses
@@ -62,7 +62,7 @@ export function LandingPage() {
               <br />2 Cities
             </h1>
 
-            <p className="text-sm leading-[21px] text-[#4A4641] max-w-prose text-pretty">
+            <p className="text-sm leading-[22px] text-[#2D2A26] max-w-prose text-pretty">
               Take your half of every photo to the song, then send the link. Your friend finishes
               each pose on the same beat, from wherever they are. Every frame develops strictly in
               black-and-white film.
@@ -91,7 +91,7 @@ export function LandingPage() {
 
           {/* Strip Paper Background Preview Selector */}
           <div className="w-full pt-4 border-t border-[#C7C2B8] flex flex-col gap-2">
-            <span className="font-mono text-[11px] tracking-[0.5px] text-[#4A4641]">
+            <span className="font-mono text-[11px] tracking-[0.5px] text-[#2D2A26]">
               Strip paper preview
             </span>
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Choose photo strip paper">
@@ -175,11 +175,11 @@ export function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="flex items-center justify-between pt-4 border-t border-[#C7C2B8]">
-        <span className="font-mono text-[11px] tracking-[0.5px] text-[#4A4641]">
+      <footer className="relative z-10 flex items-center justify-between px-3 py-2 rounded-md bg-[#FFE9A8]/90 border-t border-[#C7C2B8]">
+        <span className="font-mono text-[11px] tracking-[0.5px] text-[#2D2A26]">
           4 SPLIT FRAMES · SILVER GELATIN B&amp;W
         </span>
-        <span className="font-mono text-[11px] tracking-[0.5px] text-[#4A4641]">
+        <span className="font-mono text-[11px] tracking-[0.5px] text-[#2D2A26]">
           NO COLOR FILTERS
         </span>
       </footer>

@@ -325,7 +325,7 @@ export function BoothPage() {
     <div className="relative min-h-screen flex flex-col justify-between px-6 lg:px-12 py-6 max-w-6xl mx-auto gap-6">
       <SandalRoseBackdrop />
       {/* Booth Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#C7C2B8]">
+      <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#C7C2B8]">
         <Link to="/" className="inline-flex items-center gap-2 text-[#141413] hover:opacity-80">
           <ArrowLeft className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
           <span className="font-display text-[26px] leading-8 font-bold">FILMBOOTH</span>
@@ -357,7 +357,7 @@ export function BoothPage() {
       </header>
 
       {/* Studio Workspace */}
-      <main className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start flex-1">
+      <main className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start flex-1 bg-[#FFE9A8]/85 rounded-lg p-3 -m-3">
         {/* Left: Live B&W Camera Viewfinder & Controls */}
         <section className="lg:col-span-8 flex flex-col gap-5">
           {/* City & Song Bar */}

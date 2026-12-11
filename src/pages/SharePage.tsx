@@ -126,7 +126,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
     <div className="relative min-h-screen flex flex-col justify-between px-6 lg:px-12 py-6 max-w-6xl mx-auto gap-8">
       <SandalRoseBackdrop />
       {/* Header */}
-      <header className="no-print flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#C7C2B8]">
+      <header className="no-print relative z-10 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#C7C2B8]">
         <Link to="/" className="inline-flex items-center gap-2 text-[#141413] hover:opacity-80">
           <StarMark size={22} />
           <span className="font-display text-[26px] leading-8 font-bold">FILMBOOTH</span>
@@ -150,7 +150,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
       </header>
 
       {/* Main Two-Column Showcase */}
-      <main className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start flex-1">
+      <main className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start flex-1 bg-[#FFE9A8]/85 rounded-lg p-3 -m-3">
         {/* Left: Completed (or Pending) B&W Split Strip */}
         <section className="lg:col-span-6 flex justify-center">
           <div
