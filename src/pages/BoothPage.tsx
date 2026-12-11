@@ -23,6 +23,7 @@ import { captureMonochromeFrame } from '../lib/camera';
 import { playShutterSound, playTickSound, startSongBeat } from '../lib/audio';
 import { formatStripTimestamp, getPaperBackgroundStyle, isDarkPaper } from '../lib/textures';
 import { DashedHeart } from '../components/BrandMarks';
+import { SandalRoseBackdrop } from '../components/SandalRoseBackdrop';
 
 export function BoothPage() {
   const { id: joinId } = useParams<{ id: string }>();
@@ -321,7 +322,8 @@ export function BoothPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-between px-6 lg:px-12 py-6 max-w-6xl mx-auto gap-6">
+    <div className="relative min-h-screen flex flex-col justify-between px-6 lg:px-12 py-6 max-w-6xl mx-auto gap-6">
+      <SandalRoseBackdrop />
       {/* Booth Header */}
       <header className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#C7C2B8]">
         <Link to="/" className="inline-flex items-center gap-2 text-[#141413] hover:opacity-80">

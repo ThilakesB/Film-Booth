@@ -5,6 +5,7 @@ import { PAPERS, type PaperId } from '../../shared/types';
 import { formatStripTimestamp, getPaperBackgroundStyle, isDarkPaper } from '../lib/textures';
 import { DashedHeart, StarMark } from '../components/BrandMarks';
 import { OpeningSplash } from '../components/OpeningSplash';
+import { SandalRoseBackdrop } from '../components/SandalRoseBackdrop';
 
 export function LandingPage() {
   const navigate = useNavigate();
@@ -22,7 +23,8 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between px-6 lg:px-12 py-8 max-w-6xl mx-auto">
+    <div className="relative min-h-screen flex flex-col justify-between px-6 lg:px-12 py-8 max-w-6xl mx-auto">
+      <SandalRoseBackdrop />
       {showSplash && <OpeningSplash onDone={handleSplashDone} />}
       {/* Top utility bar */}
       <header className="flex items-center justify-between gap-4">
