@@ -12,6 +12,7 @@ import {
 import { DashedHeart, StarMark } from '../components/BrandMarks';
 import { OpeningSplash } from '../components/OpeningSplash';
 import { SandalRoseBackdrop } from '../components/SandalRoseBackdrop';
+import { SiteFooter } from '../components/SiteFooter';
 
 export function LandingPage() {
   const navigate = useNavigate();
@@ -203,15 +204,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 flex items-center justify-between px-3 py-2 rounded-md bg-[#FFE9A8]/90 border-t border-[#C7C2B8]">
-        <span className="font-mono text-[11px] tracking-[0.5px] text-[#2D2A26]">
-          4 SPLIT FRAMES · 35MM FILM
-        </span>
-        <span className="font-mono text-[11px] tracking-[0.5px] text-[#2D2A26]">
-          NATURAL COLOR CAMERA
-        </span>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

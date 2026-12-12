@@ -12,6 +12,7 @@ import {
 } from '../lib/textures';
 import { DashedHeart, StarMark } from '../components/BrandMarks';
 import { SandalRoseBackdrop } from '../components/SandalRoseBackdrop';
+import { SiteFooter } from '../components/SiteFooter';
 
 function buildSampleSession(): StripSession {
   return {
@@ -107,7 +108,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between px-6 lg:px-12 py-6 max-w-6xl mx-auto gap-8">
+    <div className="relative min-h-screen flex flex-col justify-between px-6 lg:px-12 pt-6 pb-24 max-w-6xl mx-auto gap-8">
       <SandalRoseBackdrop />
       {/* Header */}
       <header className="no-print relative z-10 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#C7C2B8]">
@@ -275,6 +276,7 @@ export function SharePage({ isSample = false }: { isSample?: boolean }) {
           </article>
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

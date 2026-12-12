@@ -18,6 +18,7 @@ import { generateLocalSessionId, saveLocalSession } from '../lib/session';
 import { formatStripTimestamp, getPaperBackgroundStyle, isDarkPaper } from '../lib/textures';
 import { DashedHeart } from '../components/BrandMarks';
 import { SandalRoseBackdrop } from '../components/SandalRoseBackdrop';
+import { SiteFooter } from '../components/SiteFooter';
 
 type BoothSide = 'left' | 'right';
 
@@ -293,7 +294,7 @@ export function BoothPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between px-6 lg:px-12 py-6 max-w-6xl mx-auto gap-6">
+    <div className="relative min-h-screen flex flex-col justify-between px-6 lg:px-12 pt-6 pb-24 max-w-6xl mx-auto gap-6">
       <SandalRoseBackdrop />
       {/* Booth Header */}
       <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#C7C2B8]">
@@ -617,6 +618,7 @@ export function BoothPage() {
           </div>
         </aside>
       </main>
+      <SiteFooter />
     </div>
   );
 }
