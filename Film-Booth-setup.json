@@ -1,0 +1,4 @@
+{
+  "install_script": "set -e\ncd /workspace/Film-Booth\nnpm ci --cache /workspace/.filmbooth-npm --no-audit --no-fund",
+  "start_skill": "Use the existing isolated checkout in /workspace/Film-Booth. Do not create a worktree unless explicitly requested. Run all commands there with the supplied Node 24 runtime. If dependencies are missing, rerun the install script. Check ports 3001 and 5173 and reuse matching services. After restore start missing processes in separate sessions with npm run server (Express) and npm run dev -- --strictPort (Vite). Verify curl -fsS localhost:5173/ references /src/main.tsx and curl -fsS localhost:5173/src/main.tsx contains createRoot. Both curl -fsS localhost:3001/api/health and curl -fsS localhost:5173/api/health should return {\"status\":\"ok\",\"service\":\"filmbooth\"}. Run npm run typecheck, npm test and npm run build for validation."
+}
